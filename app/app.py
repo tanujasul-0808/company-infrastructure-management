@@ -14,6 +14,12 @@ def health():
         "application": "Company Infrastructure Management",
         "timestamp": datetime.now(timezone.utc).isoformat()
     }), 200
+@app.route("/ready")
+def ready():
+    return jsonify({
+        "status": "ready",
+        "message": "Application is ready to accept requests."
+    }), 200
 
 @app.route("/about")
 def about():
