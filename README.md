@@ -103,6 +103,11 @@ dig google.com
 
 ## 9. Conclusion
 
-This project demonstrates Linux server management, application deployment, network security, monitoring automation and Git-based version control. It provides a structured approach to managing a small company's application infrastructure.
-Merge conflict demonstration: Version B
+## Merge Conflict Demonstration
+
+Both branches independently modified the README file.
+
+The merge conflict was resolved by keeping both changes:
+- Version A
+- Version B
 
