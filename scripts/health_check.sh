@@ -1,34 +1,63 @@
-
 #!/bin/bash
 
-APP_URL="http://127.0.0.1:8000/health"
+LOG_DIR="/var/log/company-app"
+LOG_FILE="$LOG_DIR/monitor.log"
 
-echo "=================================="
-echo "Company Infrastructure Health Check"
-echo "=================================="
+DISK_THRESHOLD=80
+MEMORY_THRESHOLD=80
+CPU_THRESHOLD=80
 
-if curl -fsS "$APP_URL" > /dev/null; then
-    echo "Application Status: HEALTHY"
-    echo "Health endpoint is responding."
-else
-    echo "Application Status: UNHEALTHY"
-    echo "Health endpoint is not responding."
-    exit 1
+mkdir -p "$LOG_DIR"
+
+log() {
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+}
+
+log "Starting system monitoring"
+
+# Disk usage
+DISK=$(df -P / | awk 'NR==2 {gsub("%","",$5); print $5}')
+log "Disk Usage: ${DISK}%"
+
+if [ "$DISK" -ge "$DISK_THRESHOLD" ]; then
+    log "WARNING: High disk usage!"
 fi
 
-if systemctl is-active --quiet company-app; then
-    echo "Systemd Service: RUNNING"
-else
-    echo "Systemd Service: STOPPED"
-    exit 1
+# Memory usage
+MEMORY=$(free | awk '/Mem:/ {printf "%.0f", $3/$2*100}')
+log "Memory Usage: ${MEMORY}%"
+
+if [ "$MEMORY" -ge "$MEMORY_THRESHOLD" ]; then
+    log "WARNING: High memory usage!"
 fi
 
-if systemctl is-active --quiet nginx; then
-    echo "Nginx Status: RUNNING"
-else
-    echo "Nginx Status: STOPPED"
-    exit 1
+# CPU usage
+read -r cpu user nice system idle iowait irq softirq steal _ < /proc/stat
+TOTAL1=$((user + nice + system + idle + iowait + irq + softirq + steal))
+IDLE1=$((idle + iowait))
+
+sleep 1
+
+read -r cpu user nice system idle iowait irq softirq steal _ < /proc/stat
+TOTAL2=$((user + nice + system + idle + iowait + irq + softirq + steal))
+IDLE2=$((idle + iowait))
+
+CPU=$((100 * ( (TOTAL2 - TOTAL1) - (IDLE2 - IDLE1) ) / (TOTAL2 - TOTAL1)))
+log "CPU Usage: ${CPU}%"
+
+if [ "$CPU" -ge "$CPU_THRESHOLD" ]; then
+    log "WARNING: High CPU usage!"
 fi
 
-echo "=================================="
-echo "Health Check Completed"
+# Application health
+if curl -fsS http://127.0.0.1/health > /dev/null; then
+    log "Application Health: HEALTHY"
+else
+    log "WARNING: Application health check FAILED!"
+fi
+
+# Service checks
+systemctl is-active --quiet company-app && log "Company App: RUNNING" || log "WARNING: Company App is DOWN"
+systemctl is-active --quiet nginx && log "Nginx: RUNNING" || log "WARNING: Nginx is DOWN"
+
+log "Monitoring completed"
