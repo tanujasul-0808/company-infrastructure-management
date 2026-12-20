@@ -1,6 +1,7 @@
 #!/bin/bash
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="/opt/company-infrastructure-management"
 APP_USER="appuser"
 
@@ -14,27 +15,38 @@ if ! id "$APP_USER" >/dev/null 2>&1; then
 fi
 
 sudo mkdir -p "$PROJECT_DIR"
-sudo cp -r app "$PROJECT_DIR/"
-
+sudo cp -r "$SCRIPT_DIR/app" "$PROJECT_DIR/"
 sudo python3 -m venv "$PROJECT_DIR/venv"
+
 sudo "$PROJECT_DIR/venv/bin/pip" install -r "$PROJECT_DIR/app/requirements.txt"
 
 sudo chown -R "$APP_USER:$APP_USER" "$PROJECT_DIR"
 sudo chmod -R 750 "$PROJECT_DIR"
 
-sudo cp systemd/company-app.service /etc/systemd/system/
-sudo cp nginx/company-app /etc/nginx/sites-available/
+sudo mkdir -p /etc/company-app
+sudo cp "$SCRIPT_DIR/config/company-app.env" /etc/company-app/company-app.env
+sudo chmod 640 /etc/company-app/company-app.env
 
+sudo cp "$SCRIPT_DIR/systemd/company-app.service" /etc/systemd/system/company-app.service
+
+sudo cp "$SCRIPT_DIR/nginx/company-app" /etc/nginx/sites-available/company-app
 sudo ln -sf /etc/nginx/sites-available/company-app /etc/nginx/sites-enabled/company-app
 sudo rm -f /etc/nginx/sites-enabled/default
 
 sudo mkdir -p /var/lib/company-app
 sudo chown "$APP_USER:$APP_USER" /var/lib/company-app
 
+sudo mkdir -p /var/log/company-app
+sudo touch /var/log/company-app/monitor.log
+
 sudo systemctl daemon-reload
 sudo systemctl enable --now company-app
+
 sudo nginx -t
-sudo systemctl reload nginx
+sudo systemctl enable nginx
+sudo systemctl restart nginx
 
 echo "Setup completed successfully!"
 echo "Test: curl http://127.0.0.1/health"
+
+

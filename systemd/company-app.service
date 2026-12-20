@@ -3,14 +3,13 @@ Description=Company Infrastructure Management Flask Application
 After=network.target
 
 [Service]
-Environment="HOME=/var/lib/company-app"
 User=appuser
 Group=appuser
 WorkingDirectory=/opt/company-infrastructure-management/app
+Environment="HOME=/var/lib/company-app"
 Environment="PYTHONUNBUFFERED=1"
-Environment="APP_HOST=127.0.0.1"
-Environment="APP_PORT=8000"
-ExecStart=/opt/company-infrastructure-management/venv/bin/gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+EnvironmentFile=/etc/company-app/company-app.env
+ExecStart=/opt/company-infrastructure-management/venv/bin/gunicorn app:app
 Restart=always
 RestartSec=5
 
