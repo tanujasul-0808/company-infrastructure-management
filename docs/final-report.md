@@ -34,9 +34,24 @@ The main objectives are:
 - Monitor CPU, memory, disk and application health.
 - Use Git and GitHub for version control and collaboration.
 - Test application failure and recovery.
+
+## 2.1 Server Preparation
+
+The project was developed and configured in an Ubuntu Linux environment using the terminal. The required tools and packages were installed before deploying the application.
+
+A dedicated system user named `appuser` was created to run the Flask application. This avoids running the application with root privileges and provides better security.
+
+The application files were placed in `/opt/company-infrastructure-management`. Appropriate ownership and directory permissions were configured so that the application could run under the dedicated service account.
+
+A Python virtual environment was created to isolate the application's dependencies from the system Python installation. Flask and Gunicorn were installed using the project's requirements file.
+
+The application configuration was stored separately from the source code in an environment file. This allowed Gunicorn settings to be managed without hard-coding them into the application.
+
+
 ## 3. System Architecture
 
-The project follows a three-layer application architecture.
+The project follows a three-layer application architectures.
+
 
 ### Architecture Diagram
 
@@ -56,6 +71,7 @@ The project follows a three-layer application architecture.
                       |
                       |
                  FLASK APP
+
                       |
              Application Endpoints
               /     /       \
@@ -193,6 +209,29 @@ All four tests completed successfully.
 
 The application was also tested through Nginx and returned HTTP 200 OK.
 
+### 6.1 Manual Testing Results
+
+In addition to automated unit testing, the application was verified using Linux networking and service management commands.
+
+The following observations were recorded:
+
+| Verification | Observed Result |
+|---|---|
+| Application health check | Healthy |
+| HTTP request through Nginx | HTTP 200 OK |
+| Gunicorn service | Running |
+| Nginx service | Running |
+| DNS lookup using dig | Successful |
+| Network connectivity using ping | 0% packet loss |
+| Firewall configuration | Active |
+
+The `curl` command was used to verify HTTP responses, while `systemctl` was used to check the status of background services.
+
+The `ss` command helped verify that Gunicorn was listening only on the local interface and Nginx was accepting HTTP connections.
+
+All the major deployment and connectivity checks were successful.
+
+
 ## 7. Git and Version Control
 
 Git and GitHub were used to manage the project source code and maintain its development history.
@@ -246,6 +285,29 @@ sudo systemctl start company-app
 After restarting, both the direct application health check and the Nginx health check returned healthy responses.
 
 This test demonstrated the importance of service monitoring and recovery procedures.
+
+## 8.1 Challenges Faced and Solutions
+
+During the project implementation, some configuration and deployment issues were encountered.
+
+**1. Application service management**
+
+The application was configured to run as a background service using systemd. The service configuration was checked and corrected to ensure that Gunicorn started with the required environment settings.
+
+**2. Nginx reverse proxy configuration**
+
+The Nginx configuration was tested using `nginx -t` before restarting the service. This helped verify the configuration and avoid deployment errors.
+
+**3. Application failure**
+
+During failure testing, stopping the application service caused Nginx to return a 502 Bad Gateway response. The issue was resolved by restarting the application service and verifying the health endpoint.
+
+**4. Git merge conflict**
+
+Two branches independently modified the README file. The conflict was resolved manually by retaining both changes and committing the final version.
+
+These challenges provided practical experience in troubleshooting Linux services, configuring web servers and managing source code using Git.
+
 
 
 ## 9. Conclusion
