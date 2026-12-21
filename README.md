@@ -20,7 +20,7 @@ Client → Nginx → Gunicorn → Flask Application
 
 - `app/` – Flask application and HTML templates.
 - `config/` – Application configuration files.
-- `docs/` – Project documentation and screenshots.
+- `docs/` – Project documentation.
 - `nginx/` – Nginx reverse proxy configuration.
 - `scripts/` – Monitoring scripts.
 - `systemd/` – Background service configuration.
@@ -102,6 +102,8 @@ dig google.com
 - If monitoring fails, inspect the monitoring log.
 
 ## 9. Conclusion
+
+The application is deployed, secured, monitored and versioned as described above.
 
 ## Merge Conflict Demonstration
 
