@@ -63,3 +63,12 @@ echo "Test: curl http://127.0.0.1/health"
 echo "Monitoring: sudo company-health-check"
 
 
+
+if [ -s "$HOME/.ssh/authorized_keys" ]; then
+    sudo apt install -y openssh-server
+    printf 'PubkeyAuthentication yes\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-hardening.conf
+    sudo sshd -t
+    sudo systemctl restart ssh
+else
+    echo "SSH hardening skipped: add a public key to ~/.ssh/authorized_keys and rerun"
+fi
