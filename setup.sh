@@ -1,3 +1,4 @@
+
 #!/bin/bash
 set -e
 
@@ -38,6 +39,17 @@ sudo chown "$APP_USER:$APP_USER" /var/lib/company-app
 
 sudo mkdir -p /var/log/company-app
 sudo touch /var/log/company-app/monitor.log
+sudo chmod 755 "$SCRIPT_DIR/scripts/health_check.sh"
+sudo cp "$SCRIPT_DIR/scripts/health_check.sh" /usr/local/bin/company-health-check
+sudo chmod 755 /usr/local/bin/company-health-check
+
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw --force enable
 
 sudo systemctl daemon-reload
 sudo systemctl enable --now company-app
@@ -48,5 +60,6 @@ sudo systemctl restart nginx
 
 echo "Setup completed successfully!"
 echo "Test: curl http://127.0.0.1/health"
+echo "Monitoring: sudo company-health-check"
 
 
